@@ -57,7 +57,7 @@ load and review the relevant reference guide for deep specifications:
 - [views and templating](./references/views-templates.md): `.d` template directives, loops ($index, $first, $last), conditionals, layouts, slots, server javascript blocks, and automatic CSRF
 - [frontend, dspa, and reactivity](./references/frontend-spa-reactivity.md): `dstrn.css` utility classes, dSPA router, `d-wire`, `d-live`, and `dComponent` custom elements
 - [jobs, scheduler, and websockets](./references/jobs-scheduler-websockets.md): worker thread jobs, task scheduler commands, frequencies, and websocket routes
-- [native bridge and plugins](./references/native-plugins-bridge.md): `App.native` APIs, zero config 4-file plugins, and platform simulation tools
+- [native bridge and plugins](./references/native-plugins-bridge.md): `dNative` APIs, zero config 4-file plugins, and platform simulation tools
 - [testing and quality assurance](./references/testing.md): test runner (dstrn test), test scaffolding (dstrn make:test), unified test facade (Tester), browser simulation (browse), and database assertions
 - [cli commands and tools](./references/cli-commands.md): built in commands for lifecycle, migrations, database, generators, system, and native platforms
 - [architecture and anti patterns](./references/architecture-and-anti-patterns.md): project directory layout, architectural boundaries, and common mistakes table

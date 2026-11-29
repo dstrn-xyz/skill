@@ -68,10 +68,10 @@ declaratively style active navigation items based on current URL:
 
 ## default swap targets
 
-by default, the router dynamically checks `dSPA.targets` and `window.dSPA_DEFAULT_TARGETS`, falling back to candidate selectors `['#spa-container', 'main', 'body']`. the router resolves the first selector matching in both pages. to override globally across your layout:
+by default, the router dynamically checks `dSPA.targets`, falling back to candidate selectors `['#spa-container', 'main', 'body']`. the router resolves the first selector matching in both pages. to override globally across your layout:
 
 ```html
-<script defer>
+<script>
   dSPA.targets = ['main'];
 </script>
 ```
@@ -106,7 +106,7 @@ dSPA.navigate('/profile', {
 register global transitions on `dSPA.transitions` in your layout:
 
 ```html
-<script defer>
+<script>
   dSPA.transitions = {
     beforeSwap(rootNode, meta) {
       // animate old content out (async aware, router directly awaits returned promise)

@@ -125,16 +125,15 @@ modern dframework applications use a fixed full-viewport height shell with inter
   </main>
 </body>
 
-<script defer>
-  dSPA_DEFAULT_TARGETS = ['#spa-container'];
+<script>
+  const drawer = select('d-drawer')
+  dSPA.targets = ['#spa-container'];
   dSPA.transitions = {
     beforeSwap(oldNode, meta) {
-      const drawer = select('d-drawer');
-      return drawer?.close();
+      return drawer.close();
     },
     afterSwap(newNode, meta) {
-      const drawer = select('d-drawer');
-      return drawer?.open();
+      return drawer.open();
     }
   };
 </script>

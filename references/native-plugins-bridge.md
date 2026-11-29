@@ -1,38 +1,38 @@
 # native bridge and plugins
 
-dframework allows packaging web applications as native mobile (iOS, Android) and desktop (Tauri) binaries with access to native platform APIs through `App.native`.
+dframework allows packaging web applications as native mobile (iOS, Android) and desktop (Tauri) binaries with access to native platform APIs through `dNative`.
 
 ## calling native apis
 
-the `App.native` object is globally available across all platforms (web, iOS, Android, Desktop):
+the `dNative` object is globally available across all platforms (web, iOS, Android, Desktop):
 
 ```javascript
 // device metadata
-const platform = await App.native.device.platform(); // 'ios', 'android', 'desktop', 'web'
-const model = await App.native.device.model();
+const platform = await dNative.device.platform(); // 'ios', 'android', 'desktop', 'web'
+const model = await dNative.device.model();
 
 // secure device keypair and signatures
-const { publicKey } = await App.native.crypto.generate();
-const { signature } = await App.native.crypto.sign('payload-base64');
+const { publicKey } = await dNative.crypto.generate();
+const { signature } = await dNative.crypto.sign('payload-base64');
 
 // device session and persistence
-await App.native.auth.setSession('session-token-123');
-const session = await App.native.auth.getSession();
+await dNative.auth.setSession('session-token-123');
+const session = await dNative.auth.getSession();
 
 // generic key value storage
-await App.native.storage.set('theme', 'dark');
-const theme = await App.native.storage.get('theme');
+await dNative.storage.set('theme', 'dark');
+const theme = await dNative.storage.get('theme');
 
 // local notification
-const permission = await App.native.notifications.requestPermission();
+const permission = await dNative.notifications.requestPermission();
 if (permission === 'granted') {
-  await App.native.notifications.show('sync complete', 'all items updated', 'sync-10');
+  await dNative.notifications.show('sync complete', 'all items updated', 'sync-10');
 }
 
 // audio playback with system media session controls
-await App.native.audio.load('https://example.com/audio.mp3');
-await App.native.audio.setMetadata('song title', 'artist name', 'album', 240);
-await App.native.audio.play();
+await dNative.audio.load('https://example.com/audio.mp3');
+await dNative.audio.setMetadata('song title', 'artist name', 'album', 240);
+await dNative.audio.play();
 ```
 
 ## core plugins overview
