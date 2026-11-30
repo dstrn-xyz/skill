@@ -107,6 +107,7 @@ zero dependency interactive calendar featuring single, range, and multiple date 
   - `show-outside-days`: `boolean` (default `true`)
   - `caption-layout`: `string` (`"label"` default with arrow buttons, or `"dropdown"` month/year selectors)
   - `disabled`: `boolean` (default `false`)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
   - `prevMonth()`, `nextMonth()`
   - `.selectedDate`, `.range`, `.selectedDates`
@@ -302,6 +303,7 @@ right click contextual menu with automatic boundary collision clamping:
 - attributes/props:
   - `opened`: `boolean` (default `false`)
   - `parent`: `string` selector (defaults to parent element)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - static methods:
   - `dContextMenu.closeAll(except)`: closes all open context menus across document
 - programmatic api:
@@ -351,6 +353,7 @@ collapsible accordion dropdown container:
 - attributes/props:
   - `header`: `string` (default `"dropdown"`)
   - `opened`: `boolean` (default `false`)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
   - `open()`: expands dropdown
   - `close()`: collapses dropdown
@@ -402,6 +405,7 @@ ajax form container with automatic csrf token injection, validation, and error d
   - `navigate`: `boolean` (default `false`, pushes to history on html response)
   - `force-reload`: `string` (`""`, `"true"`, `"all"`, `"success"`, `"error"`)
   - `callback`: `string` (global window function called on success)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
   - `submit()`: submits form
   - `serialize()`: returns `FormData` instance
@@ -483,6 +487,7 @@ press and hold button preventing accidental activation of destructive actions:
   - `delay`: `number` (default `800`, ms hold duration)
   - `type`: `string` (`"button"`, `"submit"`, default `"button"`)
   - `disabled`: `boolean` (default `false`)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api: `.delay`, `.type`, `.disabled`
 - events: `click` (fires only after holding for full duration)
 - behavior: requires continuous press for the configured duration before triggering action, and automatically submits surrounding form when `type="submit"`.
@@ -771,8 +776,10 @@ form associated one time password and verification code input backed by a single
   - `invalid`: `boolean` (default `false`)
   - `autofocus`: `boolean` (default `false`)
   - `uppercase`: `boolean` (default `false`)
+  - `error`: `string` (default `""`, validation error message)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
-  - `focus()`, `clear()`, `error(message)`, `clearError()`
+  - `focus()`, `clear()`, `error`, `showError(message)`, `clearError()`
 - events: `input`, `change`, `complete` (detail: sanitized string)
 - behavior: supports SMS `one-time-code` autofill and paste sanitization, renders segmented slot groups with animated caret and character pop, and clears errors on next input.
 
@@ -852,6 +859,7 @@ form associated radio button with sibling group coordination, description subtex
   - `description`: `string` (default `""`)
   - `placement`: `string` (default `"before"`, or `"after"`)
   - `disabled`: `boolean` (default `false`)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
   - `.checked`, `.name`, `.value`, `.text`, `.description`, `.placement`, `.disabled`
 - events: `change` (detail: `value`)
@@ -971,6 +979,7 @@ custom range slider:
   - `fillcolor` / `fillColor`: `string` (default `"var(--accent-d)"`)
   - `trackcolor` / `trackColor`: `string` (default `"var(--border-muted)"`)
   - `sfx`: `string` (optional audio feedback URL)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
   - `getValue()`: returns numeric value
   - `setValue(v)`: updates value and visual indicators
@@ -997,7 +1006,9 @@ enhanced text input:
   - `disabled`: `boolean` (default `false`)
   - `readonly`: `boolean` (default `false`)
   - `min`, `max`, `step`: `string` (number controls)
-- programmatic api: `.value`, `.placeholder`, `.icon`, `.disabled`, `.readonly`, `.focus()`, `.blur()`
+  - `error`: `string` (default `""`, validation error message)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
+- programmatic api: `.value`, `.placeholder`, `.icon`, `.disabled`, `.readonly`, `.error`, `focus()`, `blur()`, `showError(message)`, `clearError()`
 - events: `change`
 - behavior: supports global keyboard shortcuts (e.g. `cmd+k`) that focus the field automatically, and displays increment/decrement stepper controls when configured with `type="number"`.
 
@@ -1022,6 +1033,7 @@ segmented control with magnetic hover and spring transitions:
   - `textactivecolor` / `textActiveColor`: `string` (default `""`, auto contrast against active background)
   - `bgcolor` / `bgColor`: `string` (default `"var(--container-l)"`)
   - `hovercolor` / `hoverColor`: `string` (default `""`, theme adaptive subtle hover)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
   - `.selected`: getter returns active element, setter accepts index (number/string) or button element
   - `.value`: selected index number

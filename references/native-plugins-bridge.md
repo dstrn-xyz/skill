@@ -33,6 +33,12 @@ if (permission === 'granted') {
 await dNative.audio.load('https://example.com/audio.mp3');
 await dNative.audio.setMetadata('song title', 'artist name', 'album', 240);
 await dNative.audio.play();
+
+// haptic feedback and vibrations
+await dNative.haptics.impact('light');
+await dNative.haptics.notification('success');
+await dNative.haptics.selection();
+await dNative.haptics.vibrate(40);
 ```
 
 ## core plugins overview
@@ -43,6 +49,9 @@ await dNative.audio.play();
 - `crypto`: hardware backed ECDSA P-256 keypairs, signatures, and SHA-256 digests
 - `audio`: single track media playback with lock screen and notification controls
 - `notifications`: local push notifications with permission handling and cancellation by id
+- `haptics`: tactile feedback and device vibration (`impact`, `notification`, `selection`, `vibrate`)
+
+bundled framework components (`d-toggle`, `d-checkbox`, `d-radiobutton`, `d-slider`, `d-dropdown`, `d-calendar`, `d-context-menu`, `d-hold-button`, `d-otp`, `d-text-input`, `d-form`) automatically trigger feedback through `window.haptic()`, with 80ms deduplication cooldown and `[haptic="false"]` container opt out.
 
 ## zero config plugin architecture
 
