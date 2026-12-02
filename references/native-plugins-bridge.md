@@ -51,7 +51,7 @@ await dNative.haptics.vibrate(40);
 - `notifications`: local push notifications with permission handling and cancellation by id
 - `haptics`: tactile feedback and device vibration (`impact`, `notification`, `selection`, `vibrate`)
 
-bundled framework components (`d-toggle`, `d-checkbox`, `d-radiobutton`, `d-slider`, `d-dropdown`, `d-calendar`, `d-context-menu`, `d-hold-button`, `d-otp`, `d-text-input`, `d-form`) automatically trigger feedback through `window.haptic()`, with 80ms deduplication cooldown and `[haptic="false"]` container opt out.
+bundled framework components (`d-toggle`, `d-checkbox`, `d-radiobutton`, `d-slider`, `d-dropdown`, `d-calendar`, `d-context-menu`, `d-icon-button`, `d-hold-button`, `d-otp`, `d-text-input`, `d-form`, and all `static form = true` components on validation errors, `showError()`, or post mount `error` property and `error` attribute updates) automatically trigger feedback through `window.haptic()`, with 80ms deduplication cooldown and `[haptic="false"]` container opt out.
 
 ## zero config plugin architecture
 

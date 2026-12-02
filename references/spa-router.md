@@ -120,7 +120,9 @@ register global transitions on `dSPA.transitions` in your layout:
 </script>
 ```
 
-per navigation transitions passed to `dSPA.navigate()` override global transitions for that navigation.
+per navigation transitions passed to `dSPA.navigate()` override global transitions for that navigation. when default target resolution falls back after fetch (for instance from `main` to `body`), `beforeSwap` hooks and transition waits also execute on that resolved fallback target before swapping.
+
+`dSPA` also exposes `dSPA.swap()`, `dSPA.follow()`, `dSPA.executeScripts()`, `dSPA.cleanupDeep()`, `dSPA.createScope()`, `dSPA.getDefaultTargets()`, `dSPA.pushHistory()`, `dSPA.markSubmitSuccess()`, and optional error hook `dSPA.onServerError`.
 
 ## d-form (ajax form submission)
 
@@ -147,8 +149,8 @@ per navigation transitions passed to `dSPA.navigate()` override global transitio
 ### handling server responses in d-form
 
 - JSON redirect: if server returns `redirect('/path')`, form navigates via dSPA. if `force: true` was set (`redirect('/path', 302, true)`), performs full browser reload.
-- JSON errors: if server returns validation errors, form automatically highlights invalid inputs and renders error messages.
-- HTML response: replaces content of `target` element (`target="#results"`). add `navigate` attribute to run the full dSPA lifecycle instead of simple element replace.
+- JSON errors: if server returns validation errors, form delegates to `static form = true` custom components via `showError()` (marking and shaking all `<d-radiobutton>` peers and showing `.error-message` on the last peer) or highlights invalid native inputs and renders `.error-message` elements.
+- HTML response: replaces content of `target` element (`target="#results"`, or resolves across `dSPA.targets` `#spa-container`, `main`, `body` when omitted). add `navigate` attribute to run the full dSPA lifecycle instead of simple element replace.
 - force reload: `<d-form action="/save" force-reload="success">` forces hard reload on success.
 - javascript callback: `<d-form action="/api/items" callback="onItemCreated">` calls global function with response data.
 

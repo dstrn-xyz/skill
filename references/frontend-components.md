@@ -69,12 +69,12 @@ horizontal or vertical button group fusing adjacent `.btn` buttons, inputs, text
 
 - attributes/props:
   - `orientation`: `string` (`"horizontal"` default, or `"vertical"`)
-  - `disabled`: `boolean` (default `false`, disables descendant controls while preserving previously disabled ones)
+  - `disabled`: `boolean` (default `false`, disables interactive controls and form components inside the group, skipping non-editable `d-key`, while preserving previously disabled ones)
   - `dividers`: `boolean` (default `false`, adds automatic hairline dividers between solid buttons)
 - helper classes:
   - `.d-btngroup-sep` (or `<hr>`): visual hairline separator between solid buttons
   - `.d-btngroup-text`: inline text/label addon matching button height and borders
-- behavior: collapses overlapping borders, preserves outer radius with logical CSS properties (RTL ready), spaces nested `<d-buttongroup>` toolbars automatically, and fuses `<d-popover>`, `<d-tooltip>`, `<d-text-input>`, and `<d-combobox>` triggers cleanly.
+- behavior: collapses overlapping borders, preserves outer radius with logical CSS properties (RTL ready), spaces nested `<d-buttongroup>` toolbars automatically, and fuses `<d-popover>`, `<d-tooltip>`, `<d-icon-button>`, `<d-hold-button>`, `<d-text-input>`, `<d-combobox>`, `<d-datepicker>`, `<d-toggle>`, and `<d-key editable>` cleanly.
 
 ### d-calendar
 
@@ -89,9 +89,6 @@ zero dependency interactive calendar featuring single, range, and multiple date 
 
 <!-- multiple date selection -->
 <d-calendar mode="multiple" value="2026-11-05,2026-11-12,2026-11-19"></d-calendar>
-
-<!-- quick month and year dropdown jump -->
-<d-calendar caption-layout="dropdown"></d-calendar>
 ```
 
 - attributes/props:
@@ -105,7 +102,6 @@ zero dependency interactive calendar featuring single, range, and multiple date 
   - `era`: `string` (calendar era system, `"japanese"` for Wareki display)
   - `week-starts-on`: `number` (`0` Sunday or `1` Monday)
   - `show-outside-days`: `boolean` (default `true`)
-  - `caption-layout`: `string` (`"label"` default with arrow buttons, or `"dropdown"` month/year selectors)
   - `disabled`: `boolean` (default `false`)
   - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
@@ -114,8 +110,8 @@ zero dependency interactive calendar featuring single, range, and multiple date 
 - events:
   - `select`: dispatched on day cell click `{ value, date }`
   - `change`: dispatched on selection state update `{ value, date, from, to, fromDate, toDate, dates }`
-  - `month-change`: dispatched on month navigation `{ year, month }`
-- behavior: directional carousel slide transitions on month switch, interactive month and year grid zoom on header text click, continuous highlighted track in range mode, compact 2-letter weekday headers (`Su`, `Mo`, `Tu`, `We`, `Th`, `Fr`, `Sa`), full arrow/PageUp/PageDown keyboard navigation, and automatic `min`/`max` cell disabling.
+  - `month-change`: dispatched on month navigation `{ year, month, monthString, value }`
+- behavior: directional carousel slide transitions on month switch, interactive month and year grid zoom on header text click, continuous highlighted track in range mode, compact 2-letter weekday headers (`Su`, `Mo`, `Tu`, `We`, `Th`, `Fr`, `Sa`), full arrow/PageUp/PageDown keyboard navigation, automatic `min`/`max` cell disabling, and `d-form`/`d-buttongroup` disabled state integration.
 
 ### d-datepicker
 
@@ -134,9 +130,9 @@ form-associated date picker combining `<d-popover>` and `<d-calendar>` with nati
 
 - attributes/props:
   - `name`: `string` (form field name)
-  - `value`: `string` (`YYYY-MM-DD` or range `from,to`, form value)
-  - `mode`: `string` (`"single"` default, or `"range"`)
-  - `placeholder`: `string` (defaults to `"pick a date"` or `"pick date range"`)
+  - `value`: `string` (`YYYY-MM-DD`, range `from,to`, or comma-separated list, form value)
+  - `mode`: `string` (`"single"` default, `"multiple"`, or `"range"`)
+  - `placeholder`: `string` (defaults to localized `"pick a date"` or `"pick date range"`)
   - `format`: `string` (`"localized"` for formatted date, or empty for ISO)
   - `era`: `string` (calendar era system, `"japanese"` for Wareki display)
   - `min`: `string` (`YYYY-MM-DD` lower bound)
@@ -148,10 +144,12 @@ form-associated date picker combining `<d-popover>` and `<d-calendar>` with nati
   - `show-outside-days`: `boolean` (default `true`)
   - `close-on-select`: `boolean` (default `true`, auto-closes popover on selection)
   - `side`: `string` (`"bottom"` default)
-  - `align`: `string` (`"start"` default)
+  - `align`: `string` (`"center"` default)
+  - `error`: `string` (default `""`, validation error message)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
-  - `open()`, `close()`, `toggle()`, `clear()`
-  - `.isOpen`, `.selectedDate`, `.range`, `.value`
+  - `open()`, `close()`, `toggle()`, `clear()`, `showError(message)`, `clearError()`
+  - `.isOpen`, `.selectedDate`, `.selectedDates`, `.range`, `.value`, `.error`
 - events:
   - `change`: dispatched when selection changes `{ value, from, to, date, dates }`
   - `input`: dispatched when value changes `{ value }`
@@ -175,8 +173,10 @@ accessible, form associated checkbox switch:
   - `value`: `string` (default `"on"`, form payload)
   - `placement`: `string` (default `"after"`, set `"before"` to place the toggle before the label)
   - `disabled`: `boolean` (default `false`, disables interaction and excludes from form submission)
+  - `error`: `string` (default `""`, validation error message)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
-  - `.checked`, `.text`, `.name`, `.value`, `.placement`, `.disabled` (getters and setters)
+  - `.checked`, `.text`, `.name`, `.value`, `.placement`, `.disabled`, `.error`, `showError(message)`, `clearError()`
 - events: `change`
 - behavior: automatically synchronizes checked state, label text, and form submission values when toggled or updated programmatically.
 
@@ -239,12 +239,15 @@ interactive hex color picker featuring 2D saturation/brightness, hue, and alpha 
   - `value`: `string` (default `"#d3ac5f"`, supports 3, 4, 6, 8 hex digits, form value)
   - `name`: `string` (default `""`)
   - `id`: `string` (default `""`)
-  - `label`: `string` (default `"color picker"`)
+  - `label`: `string` (default `null`, defaults to localized `"color picker"`)
   - `opened`: `boolean` (default `false`)
+  - `disabled`: `boolean` (default `false`)
+  - `error`: `string` (default `""`, validation error message)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
-  - `open()`, `close()`, `toggle()`: controls popup panel visibility
+  - `open()`, `close()`, `toggle()`, `showError(message)`, `clearError()`: controls popup panel visibility and error state
   - `setHex(hex)`: sets hex color and updates visuals
-  - `.value`, `.hex`, `.h`, `.s`, `.b`, `.a`, `.isOpen`
+  - `.value`, `.hex`, `.h`, `.s`, `.b`, `.a`, `.isOpen`, `.error`
 - events: `change` (detail: hex string), `input` (detail: hex string)
 - behavior: interactive 2D color plane, hue bar, and alpha slider rendered inside an internal top layer `d-popover` (never clipped by `overflow: hidden`, flips automatically, closes on outside click or `Escape`).
 
@@ -270,19 +273,24 @@ searchable, extensible select component with automatic floating placement:
   - `allow-search` / `allowSearch`: `boolean` (default `false`)
   - `allow-input` / `allowInput`: `boolean` (default `false`)
   - `horizontal` / `isHorizontal`: `boolean` (default `false`)
-  - `empty-text` / `emptyText`: `string` (default `"no results"`)
+  - `empty-text` / `emptyText`: `string` (default `null`, defaults to localized `"no results"`)
   - `name`: `string` (default `""`)
   - `id`: `string` (default `""`)
-  - `options`: `array` (default `[]`, array of `{value, text, content}`)
+  - `options`: `array` (default `[]`, array of strings or `{value, text, content, nodes, html}`)
+  - `disabled`: `boolean` (default `false`)
+  - `error`: `string` (default `""`, validation error message)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - static methods:
   - `dCombobox.closeAll(except)`: closes all open comboboxes across document
 - programmatic api:
   - `addOption(value, text)`: appends option dynamically
   - `removeOption(value)`: removes option by value
   - `clearOptions()`: clears all options
+  - `showError(message)`: displays validation error message and triggers shake
+  - `clearError()`: clears active error
   - `destroy()`: cleans up dropdown
-  - `.value`, `.options`, `.placeholder`, `.allowSearch`, `.allowInput`, `.isHorizontal`
-- events: `change` (detail: value), `open`, `close`
+  - `.value`, `.options`, `.placeholder`, `.allowSearch`, `.allowInput`, `.isHorizontal`, `.error`
+- events: `change` (detail: value), `add` (detail: option object), `open`, `close`
 - behavior: parses child `<option>` tags, calculates viewport space to open above or below without overflowing, supports full keyboard navigation and search filtering.
 
 ### d-context-menu
@@ -372,16 +380,21 @@ drag and drop file upload container with interactive item list:
 - attributes/props:
   - `accept`: `string` (default `"*/*"`)
   - `icon`: `string` (default `"dstrn-folder-line"`)
-  - `placeholder`: `string` (default `"drag & drop file"`)
-  - `subtitle`: `string` (default `"or click to browse"`)
+  - `placeholder`: `string` (default `null`, defaults to localized `"drag & drop file"`)
+  - `subtitle`: `string` (default `null`, defaults to localized `"or click to browse"`)
   - `compact`: `boolean` (default `true`)
   - `multiple`: `boolean` (default `false`)
   - `name`: `string` (default `""`)
   - `id`: `string` (default `""`)
   - `value`: `object`/`array` (default `null`, `File`, `File[]`, or URL string)
+  - `disabled`: `boolean` (default `false`)
+  - `error`: `string` (default `""`, validation error message)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
   - `reset()`: clears files, value, and input
-  - `.value`, `.accept`, `.compact`, `.multiple`
+  - `showError(message)`: displays validation error message and triggers shake
+  - `clearError()`: clears active error
+  - `.value`, `.accept`, `.compact`, `.multiple`, `.error`
 - events: `change` (detail: `File`, `File[]`, or `null`)
 - behavior: drag and drop file upload with file list display, formatted sizes (Bytes, KB, MB, GB), item deletion, and form integration.
 
@@ -397,23 +410,23 @@ ajax form container with automatic csrf token injection, validation, and error d
 </d-form>
 ```
 
-- attributes/props:
+- attributes/props (`dComponent` properties reflected to attributes; `action` and `method` sync to the wrapped `<form>`):
   - `action`: `string` (submission destination url)
   - `method`: `string` (default `"POST"`, supports `"GET"`, `"POST"`, `"PUT"`, `"DELETE"`)
-  - `rules`: `string` (json string of client side validation rules)
-  - `target`: `string` (selector for html response swapping, defaults to body)
+  - `rules`: `string` (json string or plain object via js of client side validation rules)
+  - `target`: `string` (comma separated selectors for html response swapping, defaults to resolved `dSPA.targets`)
   - `navigate`: `boolean` (default `false`, pushes to history on html response)
-  - `force-reload`: `string` (`""`, `"true"`, `"all"`, `"success"`, `"error"`)
+  - `force-reload` (`forceReload`): `string` (default `null`; `""`, `"true"`, `"all"`, `"success"`, `"error"`, `"false"`)
   - `callback`: `string` (global window function called on success)
   - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
   - `submit()`: submits form
   - `serialize()`: returns `FormData` instance
-  - `showErrors(errors)`: displays inline field errors or top error banner
-  - `clearErrors()`: clears active errors
+  - `showErrors(errors, clearExisting = true)`: displays inline field errors or top error banner
+  - `clearErrors()`: clears tracked and control scoped errors (preserving unrelated non-form `.error` elements)
   - `setDisabled(disabled)`: enables or disables form controls
 - events: `d-submit`, `d-success`, `d-error`, `d-response`
-- behavior: wraps internal form, automatically injects csrf token, disables inputs while submitting, evaluates client side rules, sends multipart when files are present, displays server validation errors inline, and handles redirect or reload flags.
+- behavior: binds capture phase submit interception immediately on connect and wraps the internal form once children finish mounting (preserving server rendered controls), automatically injects csrf token, disables enabled inputs, buttons, and top-level form-associated or interactive custom controls (like `<d-hold-button>`, `<d-icon-button>`, `<d-calendar>`, `<d-menubar>`, and `<d-navmenu>`) while submitting (preserving previously disabled controls and letting composite controls manage their own inner elements), restores disabled controls and clears transient state on destroy, evaluates client side rules, sends multipart when files are present, delegates field errors to `static form = true` custom components or controls implementing `showError()` (marking and shaking all peers in `<d-radiobutton>` groups and placing `.error-message` on the last peer), falls back to `.input-wrapper`/native `.error-message`, and handles redirect or reload flags.
 
 ### d-hamburger
 
@@ -490,7 +503,7 @@ press and hold button preventing accidental activation of destructive actions:
   - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api: `.delay`, `.type`, `.disabled`
 - events: `click` (fires only after holding for full duration)
-- behavior: requires continuous press for the configured duration before triggering action, and automatically submits surrounding form when `type="submit"`.
+- behavior: requires continuous press for the configured duration before triggering action, cancels and resets progress when released early or disabled mid hold, disables alongside parent `d-form` or `d-buttongroup`, and automatically submits surrounding form when `type="submit"`.
 
 ### d-icon-button
 
@@ -506,6 +519,9 @@ icon button wrapper:
   - `color`: `string` (default `"var(--content-l)"`)
   - `activecolor` / `activeColor`: `string` (default `"var(--accent)"`)
   - `id`: `string` (default `""`)
+  - `disabled`: `boolean` (default `false`)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
+- behavior: triggers `selection` haptic feedback on click unless `disabled` or opted out, blocks clicks when `disabled`, and disables alongside parent `d-form` or `d-buttongroup`.
 
 ### d-image-input
 
@@ -518,22 +534,27 @@ drag and drop image upload container with client preview:
 - attributes/props:
   - `accept`: `string` (default `"image/png, image/jpeg, image/gif"`)
   - `icon`: `string` (default `"dstrn-pic-line"`)
-  - `placeholder`: `string` (default `"drag & drop image"`)
-  - `subtitle`: `string` (default `"or click to browse"`)
-  - `replace-text` / `replaceText`: `string` (default `"replace"`)
-  - `delete-text` / `deleteText`: `string` (default `"delete"`)
+  - `placeholder`: `string` (default `null`, defaults to localized `"drag & drop image"`)
+  - `subtitle`: `string` (default `null`, defaults to localized `"or click to browse"`)
+  - `replace-text` / `replaceText`: `string` (default `null`, defaults to localized `"replace"`)
+  - `delete-text` / `deleteText`: `string` (default `null`, defaults to localized `"delete"`)
   - `no-replace` / `noReplace`: `boolean` (default `false`)
   - `no-delete` / `noDelete`: `boolean` (default `false`)
-  - `fit`: `string` (`"contain"`, `"cover"`, default `"contain"`)
+  - `fit`: `string` (`"contain"`, `"cover"`, `"fill"`, default `"contain"`)
   - `name`: `string` (default `""`)
   - `id`: `string` (default `""`)
   - `value`: `object`/`string` (default `null`, `File` object or image URL string)
+  - `disabled`: `boolean` (default `false`)
+  - `error`: `string` (default `""`, validation error message)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
   - `reset()`: clears image, preview, value, and input
+  - `showError(message)`: displays validation error message and triggers shake
+  - `clearError()`: clears active error
   - `.preview`: getter/setter for preview URL string
-  - `.value`, `.fit`
+  - `.value`, `.fit`, `.error`
 - events: `change` (detail: `File` or `null`)
-- behavior: provides drag and drop image selection with instant preview, action buttons to replace or remove images, and form submission integration.
+- behavior: provides drag and drop image selection with instant preview, action buttons to replace or remove images, customizable aspect ratio via `--d-image-aspect` (defaults to `16 / 10`), and form submission integration.
 
 ### d-key
 
@@ -552,11 +573,13 @@ tactile keyboard keycap badge and optional form associated shortcut recorder inp
   - `separator`: `string` (default `"+"`, set `""` for adjacent keycaps without `+`)
   - `editable`: `boolean` (default `false`, turns into a click to record shortcut input)
   - `live`: `boolean` (default `false`, highlights keycaps when matching physical keys are pressed)
-  - `placeholder`: `string` (default `"press key"`)
-  - `disabled`: `boolean` (default `false`)
+  - `placeholder`: `string` (default `null`, defaults to localized `"press key"`)
+  - `disabled`: `boolean` (default `false`, skips non editable instances during form and button group disabling)
   - `clearable`: `boolean` (default `true`, clears recorded shortcut on `Backspace`/`Delete`)
+  - `error`: `string` (default `""`, validation error message)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
-  - `.value`, `.keys` (getter returning normalized token array), `clear()`
+  - `.value`, `.keys` (getter returning normalized token array), `.error`, `clear()`, `showError(message)`, `clearError()`
 - events: `change` (detail: normalized shortcut string)
 - behavior: splits `+` or `,` chords into platform aware keycap pills, adapts styling inside `.btn` and `.d-key-group`, and records live key combos in `editable` mode.
 
@@ -582,15 +605,16 @@ client side navigation link component and directive:
 <a d-link href="/settings" target="#panel" mode="inner">settings</a>
 ```
 
-- attributes/props:
+- attributes/props (reflected to attributes):
   - `href`: `string` (destination url)
   - `target`: `string` (selectors for target elements to swap)
   - `src`: `string` (selectors for elements to extract from response)
-  - `mode`: `string` (`"inner"`, `"outer"`, `"append"`, `"prepend"`, default `"inner"`)
-  - `preserve-scroll`: `boolean` (default `false`, preserves scroll position)
-  - `d-full-reload`: `boolean` (default `false`, forces standard page reload)
-- programmatic api: `dSPA.navigate(url, options)`
-- behavior: intercepts clicks on `<d-link>` and `<a d-link>`, validates same origin, ignores modifier clicks or external protocols, and fetches content asynchronously to perform dom swaps without full page reloads.
+  - `mode`: `string` (`"inner"`, `"outer"`, `"append"`, `"prepend"`, default `""`, falls back to `"inner"`)
+  - `preserve-scroll` (`preserveScroll`): `boolean` (default `false`, preserves scroll position)
+  - `d-full-reload` (`fullReload`): `boolean` (default `false`, forces standard page reload)
+  - `d-nav-url`, `d-nav-active`, `d-nav-exact`: router active path matching attributes
+- programmatic api: `linkElement.navigate(event)` and `dSPA.navigate(url, options)`
+- behavior: intercepts same origin clicks on `<d-link>` and `<a d-link>` to fetch and swap content without full page reloads, blocks unsafe pseudo protocols, and delegates modifier keys, `_blank`, hash links, `mailto`/`tel`, and cross origin URLs on `<d-link>` to standard browser navigation or `window.open`.
 
 ### d-menubar
 
@@ -635,6 +659,7 @@ desktop style application menu bar with top level triggers, instant hover switch
 - attributes/props:
   - `items`: `array` (default `null`, json menu structure alternative)
   - `disabled`: `boolean` (default `false`)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - declarative attributes: `[d-menu]`, `[slot="trigger"]`, `[slot="content"]`, `[d-item]`, `[d-check]`, `[d-radio-group]`, `[d-radio]`, `[d-submenu]`, `<hr>`
 - programmatic api:
   - `.openMenu(index)`: open top menu by index
@@ -726,6 +751,7 @@ horizontal website navigation menu with shared morphing viewport panel and seaml
   - `orientation`: `string` (default `"horizontal"`)
   - `align`: `string` (default `"center"`)
   - `disabled`: `boolean` (default `false`)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - declarative attributes: `[d-submenu]`, `[slot="trigger"]`, `[slot="content"]`, `.d-navmenu-sublink`
 - programmatic api:
   - `.open(index)`: open submenu by index
@@ -860,8 +886,9 @@ form associated radio button with sibling group coordination, description subtex
   - `placement`: `string` (default `"before"`, or `"after"`)
   - `disabled`: `boolean` (default `false`)
   - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
+  - `error`: `string` (default `""`, validation error message)
 - programmatic api:
-  - `.checked`, `.name`, `.value`, `.text`, `.description`, `.placement`, `.disabled`
+  - `.checked`, `.name`, `.value`, `.text`, `.description`, `.placement`, `.disabled`, `.error`, `showError(message)`, `clearError()`
 - events: `change` (detail: `value`)
 - behavior: unchecks sibling radios sharing the same `name` in the same form/document, supports arrow key navigation skipping disabled peers, and matches `d-checkbox` spring animation.
 
@@ -891,8 +918,11 @@ interactive multi step questionnaire composing progress, radio buttons, checkbox
   - `show-progress`: `boolean` (default `true`)
   - `show-shortcuts`: `boolean` (default `true`)
   - `questions`: `string` (json array of question definitions)
+  - `disabled`: `boolean` (default `false`)
+  - `error`: `string` (default `""`, validation error message)
+  - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api:
-  - `.next()`, `.prev()`, `.skip()`, `.goTo(index)`, `.reset()`, `.answers`, `.setAnswer(name, val)`
+  - `.next()`, `.prev()`, `.skip()`, `.goTo(index)`, `.reset()`, `.answers`, `.setAnswer(name, val)`, `.error`, `showError(message)`, `clearError()`
 - events: `step` (`{ step, index, total, answers }`), `answer` (`{ name, value, answers }`), `submit` (`{ answers, json }`)
 - behavior: numeric keys 1-9 choose options, Enter proceeds, Backspace/ArrowLeft navigates back, and invalid required steps trigger a shake animation.
 
@@ -971,7 +1001,7 @@ custom range slider:
   - `value`: `number` (default `0.5`, form value)
   - `min`: `number` (default `0`)
   - `max`: `number` (default `1`)
-  - `step`: `number` (default `0.01`)
+  - `step`: `number` | `string` (default `0.01`; supports `"any"` for continuous input; prop reads `0.01` while interaction snaps by `1` when integer `min`/`max` span `> 2` and omitted)
   - `name`: `string` (default `""`)
   - `id`: `string` (default `""`)
   - `disabled`: `boolean` (default `false`)
@@ -980,9 +1010,13 @@ custom range slider:
   - `trackcolor` / `trackColor`: `string` (default `"var(--border-muted)"`)
   - `sfx`: `string` (optional audio feedback URL)
   - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
+  - `error`: `string` (default `""`, validation error message)
 - programmatic api:
   - `getValue()`: returns numeric value
   - `setValue(v)`: updates value and visual indicators
+  - `showError(message)`: displays validation error message and triggers shake
+  - `clearError()`: clears active error
+  - `.error`
 - events: `input`, `change`
 - behavior: supports smooth dragging and keyboard arrow navigation, updates text in any element with `data-slider-{id}` with the current percentage value, and integrates with form submission.
 
@@ -997,7 +1031,7 @@ enhanced text input:
 - attributes/props:
   - `placeholder`: `string` (default `""`)
   - `icon`: `string` (default `""`)
-  - `type`: `string` (`"text"`, `"password"`, `"search"`, `"number"`, default `"text"`)
+  - `type`: `string` (`"text"`, `"email"`, `"password"`, `"number"`, `"search"`, `"tel"`, `"url"`, default `"text"`)
   - `autocomplete`: `boolean` (default `false`)
   - `value`: `string` (default `""`, form value)
   - `name`: `string` (default `""`)
@@ -1009,7 +1043,7 @@ enhanced text input:
   - `error`: `string` (default `""`, validation error message)
   - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
 - programmatic api: `.value`, `.placeholder`, `.icon`, `.disabled`, `.readonly`, `.error`, `focus()`, `blur()`, `showError(message)`, `clearError()`
-- events: `change`
+- events: `input`, `change`
 - behavior: supports global keyboard shortcuts (e.g. `cmd+k`) that focus the field automatically, and displays increment/decrement stepper controls when configured with `type="number"`.
 
 ### d-toggle
@@ -1027,18 +1061,20 @@ segmented control with magnetic hover and spring transitions:
   - `value`: `number` (default `0`, selected option index, form value)
   - `name`: `string` (default `""`)
   - `id`: `string` (default `""`)
-  - `color`: `string` (default `"var(--container-l)"`)
   - `activecolor` / `activeColor`: `string` (default `"var(--accent)"`)
   - `textcolor` / `textColor`: `string` (default `""`, auto contrast against background)
   - `textactivecolor` / `textActiveColor`: `string` (default `""`, auto contrast against active background)
   - `bgcolor` / `bgColor`: `string` (default `"var(--container-l)"`)
   - `hovercolor` / `hoverColor`: `string` (default `""`, theme adaptive subtle hover)
+  - `disabled`: `boolean` (default `false`)
   - `haptic`: `string` (default `""`, `"false"` disables tactile vibration)
+  - `error`: `string` (default `""`, validation error message)
 - programmatic api:
   - `.selected`: getter returns active element, setter accepts index (number/string) or button element
   - `.value`: selected index number
+  - `.error`, `showError(message)`, `clearError()`
 - events: `change` (detail: selected index number)
-- behavior: renders interactive segmented options with animated hover and selection transitions, and supports initial selection via the `default` attribute or numeric value.
+- behavior: renders interactive segmented options with animated hover and selection transitions, and supports initial selection via the `default` attribute or numeric value, clearing active errors on user click.
 
 ### d-tooltip
 
@@ -1127,9 +1163,14 @@ when building custom UI components that extend `dComponent`, understand the life
 
 - `mount()`: called exactly once when the component is first mounted into the DOM. use this hook for initial template rendering, DOM caching, and one time setup.
 - `mountSync()`: forces immediate synchronous initialization of attributes, template, and mount hooks without waiting for requestAnimationFrame. use when creating child custom elements programmatically inside mount(). also available statically as `dComponent.mountSync(element)`.
+- `syncAttr: true`: attribute reflection is opt-in per prop (with declared `id` delegating to `Element.prototype.id` and declared `name` props defaulting to `syncAttr: true`). `template()` builds initial inner markup per mount via `dComponent.fragment()`, which caches reusable fragments across instances.
 - `connected()`: called whenever the component attaches to the DOM. if a component has already initialized and is reconnected (such as moving within the DOM tree or during client side SPA transitions), `connected()` runs while `mount()` is skipped. use this hook to restore active subscriptions or listeners.
 - `destroy()`: called when the component is removed from the DOM. `dComponent` automatically clears registered intervals, timeouts, animation frames, and DOM listeners, and invokes `destroy()` for custom cleanup.
-- `syncForm()`: called automatically during microtask update flushes for form-associated components. can be invoked manually or overridden to customize ElementInternals form value serialization.
+- `syncForm()`: called automatically during microtask update flushes for form-associated components. can be invoked manually or overridden using `this.setFormValue(value)` to customize ElementInternals form value serialization.
+- `setFormValue(value)`: public `dComponent` helper used inside `syncForm()` overrides to submit or clear (`null`) the attached `ElementInternals` form value.
+- `disabled`, `error`, `haptic`, `showError(message, triggerHaptic = true)`, `clearError()`: automatically wired onto components with `static form = true` by `dComponent.define()`, applying `.error`, `.invalid`, `.shaking`, `.error-message` (which `setChildren()` automatically preserves on re-render when `dComponent`-managed), omitting form values when disabled, and firing error haptics when enabled (`onPropChanged(name, oldVal, newVal)` is not invoked for `error` changes, custom `error.onSet(val, old)` hooks receive `(newValue, oldValue)` and run after the built-in handler on initial mount when non-empty, on updates, and on repeated `showError()` calls, and custom `error.onClear` hooks run on `clearError()` when error state is active; set `static interactive = true` on non-form controls like `<d-hold-button>`, `<d-icon-button>`, `<d-calendar>`, `<d-menubar>`, and `<d-navmenu>` to wire `disabled` and `haptic` and let `<d-form>` disable the host directly without reaching inside composite controls).
+- `static canDisable(el)`, `dComponent.hasErrorState(el)`, `dComponent.walkFormControls(scope, callback, extraTags)`, `dComponent.setControlDisabled(el, disabled)`, `dComponent.canDisableControl(el)`: opt controls in or out of programmatic disabling dynamically (for example `<d-key>` only disables when `editable`) and reuse consistent error-state detection and short-circuiting control traversal/toggling in custom container components.
+- `shake()`, `resolveLocale()`, `isMounted`, `dComponent.instances`, `dComponent.isMac`, `dComponent.escapeSelector(value)`, `dComponent.triggerHaptic(type, target = null)`, `dComponent.isFileValue(value)`, `dComponent.isSafeHref(href)`, `dComponent.sanitizeLinks(root)`: instance and static helpers for `.shaking` animations, locale tag resolution, mount status checks, active component registry, cached Apple platform detection, CSS selector escaping, haptic triggers, file payload detection, and URL sanitization.
 - `reflectAttribute(name, value)`: immediately reflects a property or attribute value to the host DOM element safely without triggering recursive `attributeChangedCallback` execution.
 - `isProgrammaticUpdate`: read-only boolean getter indicating if property mutations are currently occurring via property setters and `onPropChanged()`.
 - `update()`: schedules an asynchronous reactive rerender when state properties change.
