@@ -541,6 +541,7 @@ drag and drop image upload container with client preview:
   - `no-replace` / `noReplace`: `boolean` (default `false`)
   - `no-delete` / `noDelete`: `boolean` (default `false`)
   - `fit`: `string` (`"contain"`, `"cover"`, `"fill"`, default `"contain"`)
+  - `aspect-ratio` / `aspectRatio`: `string` (default `""`, CSS `aspect-ratio` value, defaults to `16 / 10`)
   - `name`: `string` (default `""`)
   - `id`: `string` (default `""`)
   - `value`: `object`/`string` (default `null`, `File` object or image URL string)
@@ -552,9 +553,9 @@ drag and drop image upload container with client preview:
   - `showError(message)`: displays validation error message and triggers shake
   - `clearError()`: clears active error
   - `.preview`: getter/setter for preview URL string
-  - `.value`, `.fit`, `.error`
+  - `.value`, `.fit`, `.aspectRatio`, `.error`
 - events: `change` (detail: `File` or `null`)
-- behavior: provides drag and drop image selection with instant preview, action buttons to replace or remove images, customizable aspect ratio via `--d-image-aspect` (defaults to `16 / 10`), and form submission integration.
+- behavior: provides drag and drop image selection with instant preview, action buttons to replace or remove images, customizable aspect ratio via `aspect-ratio` (defaults to `16 / 10`), and form submission integration.
 
 ### d-key
 
