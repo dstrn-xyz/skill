@@ -43,7 +43,7 @@ every agent working on dframework projects must follow these fundamental rules:
 28. avoid excessive type checks, again clean expressive code does not require type definitions
 29. elements with `btn` and `btn-` classes do not need additional padding, border radius, or flex settings; inline flex alignment, centered content, padding, and border radius are built into `.btn`. there are no button size classes (like `btn-sm`); apply `fs-` font size classes (e.g. `fs-08`, `fs-09`) to scale buttons and components proportionally because all dimensions use em units
 
-## detailed references
+## check the detailed references related to the implementation before proceeding
 
 load and review the relevant reference guide for deep specifications:
 
