@@ -71,7 +71,7 @@ only call these from within request context (controllers, middlewares, socket ha
 
 ## global translation and ruby helpers
 
-- `t(req, 'file.key', params, fallback)`: async translation lookup from `lang/{locale}/{file}.json` with parameter interpolation and furigana parsing
+- `t('file.key', params, fallback)`: async translation lookup from `lang/{locale}/{file}.json` with parameter interpolation and furigana parsing (resolves request context automatically)
 - `ruby(base, reading)`: returns html ruby tag or parses inline bracket format (`'日本[にほん]語'`)
 
 ## global object and array utilities

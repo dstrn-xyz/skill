@@ -86,17 +86,17 @@ export default class LocaleController {
 
 ### in javascript (controllers, models, jobs)
 
-use the global `t()` helper:
+use the global `t()` helper (mirrors `@t()` by resolving the active request from context automatically):
 
 ```javascript
 // basic translation
-const welcome = await t(req, 'common.welcome', { name: user.name });
+const welcome = await t('common.welcome', { name: user.name });
 
 // nested keys
-const btnText = await t(req, 'common.actions.save');
+const btnText = await t('common.actions.save');
 
 // with fallback text
-const label = await t(req, 'common.missing_key', 'fallback label');
+const label = await t('common.missing_key', 'fallback label');
 ```
 
 - key format: first segment is filename without `.json`, remaining segments form nested path in json object
@@ -130,7 +130,7 @@ add bracket notation `漢字[かんじ]` inside translation strings:
 ```
 
 ```javascript
-await t(req, 'messages.greet', { name: '花子' });
+await t('messages.greet', { name: '花子' });
 // outputs: "<ruby>東京<rt>とうきょう</rt></ruby>へようこそ、花子さん！"
 ```
 
@@ -166,7 +166,7 @@ dstrn lang:lint
 
 the linter performs comprehensive checks:
 - validates key parity between the default locale and all translation dictionaries in `lang/`
-- scans `.d` view templates and javascript files to confirm all `@t('...')` and `t(req, '...')` keys exist
+- scans `.d` view templates and javascript files to confirm all `@t('...')` and `t('...')` keys exist
 - flags missing translation keys, unused dictionary keys, and syntax errors
 
 ## caching and hot reload
