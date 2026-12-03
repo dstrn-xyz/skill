@@ -111,6 +111,24 @@ use the `@t()` directive in views. request object is injected automatically:
 <button>@t('common.actions.save')</button>
 ```
 
+### static key boundaries (templates, controllers, and client js)
+
+`ViewEngine` compiles `.d` templates only, and `dstrn lang:lint` scans static literal keys in `.d` views and backend or component javascript (`controllers/`, `services/`, `models/`, `public/js/components/`), not `public/js/*.js` or dynamic key names inside `config/*.js` arrays.
+
+- never place `@t('key')` inside `public/js/*.js`
+- never store dynamic translation key names inside `config/` arrays
+- resolve translated strings literally at the controller, `services/`, or `.d` view boundary, then pass them to `public/js/` modules via `data-*` attributes or one layout level serialized `@json(data)` config partial
+
+```html
+<!-- views/partials/client-i18n.d -->
+<script>
+  window.__i18n = @json({
+    saveLabel: await t('common.actions.save'),
+    cancelLabel: await t('common.actions.cancel')
+  });
+</script>
+```
+
 ## japanese furigana (ruby annotations)
 
 dframework provides first class support for japanese furigana annotations.

@@ -193,6 +193,29 @@ heavy lifting (data loading, domain calculations, DB queries) belongs in control
 - keep `@js` blocks near where variables are consumed
 - avoid redundant recalculations across template loops
 
+## separating markup, styles, and scripts
+
+keep `.d` views, `public/css/`, and `public/js/` cleanly separated:
+
+- keep `.d` templates focused on layout structure, `@foreach` rendering over small `@js` view arrays, and authorized `@js` presentation compute blocks
+- avoid inline `<style>` blocks and inline SVG data strings inside `.d` templates; place page specific styles in `public/css/` and static image assets in `public/`
+- small inline `<script>` tags inside `.d` pages are valid when `dSPA` is expected to rerun them on navigation (making per view scoped hooks obvious), while large page scripts belong in `public/js/<page>.js`
+- pass server state to `public/js/<page>.js` via `@json(data)` or `data-*` attributes rather than embedding logic inside views
+- render switchable panels directly in `.d` with `.d-none` and toggle classes in JS instead of building or parsing HTML strings in client scripts
+
+```html
+<!-- views/reports/show.d -->
+@extends('layouts.app')
+
+@section('content')
+  <section id="report-root" data-endpoint="{{ route('reports.data', { id: report.id }) }}">
+    <div id="panel-summary">{{ report.summary }}</div>
+    <div id="panel-raw" class="d-none">@json(report.metrics)</div>
+  </section>
+  <script src="/js/report-page.js"></script>
+@endsection
+```
+
 ## localization and furigana
 
 - `@t('file.key')`: async translation in views (compiles to `await t()` and marks the compiled view async)

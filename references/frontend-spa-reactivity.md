@@ -77,6 +77,7 @@ available globally in client side scripts:
 see [spa-router.md](./spa-router.md) for full documentation:
 
 - standard `<a>` tags are only intercepted when marked with `d-link` attribute (`<a href="/url" d-link>`)
+- segment `d-link` strictly along layout boundaries (`d-link` only within the same layout, plain `<a>` across layouts with different `<head>` assets, computed from active route group in shared partials)
 - `<d-link href="/url">` is always intercepted and supports `target`, `src`, `mode`, and `preserve-scroll`
 - `<d-form action="/url" method="POST">` submits via fetch and auto injects CSRF headers
 - all scripts inside swapped content re-execute automatically on navigation in an auto cleanup scope; use `d-spa-ignore` to skip and `d-spa-keep` to preserve elements/scripts across body swaps; persistent SPA scripts use `<script type="text/dspa">`

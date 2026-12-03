@@ -35,6 +35,46 @@ export default class UserController {
 }
 ```
 
+## thin controllers, services, lib, and domain config
+
+controllers should only coordinate validated inputs, active record models, `services/`, `jobs/`, and `lib/` builders. avoid bloating controllers or `.d` templates with large static catalogs, transformation pipelines, parsers, or duplicated business workflows:
+
+- `services/`: your primary asset for reusable business and domain logic shared by controllers and background jobs
+- `lib/`: pure transformations, parsers, lexers, formatters, view model builders, and non code static text templates (static web files live in `public/`)
+- `config/*.js`: structured domain presets and catalogs auto loaded at boot and accessed via `Config.get('catalog.key')`
+
+```javascript
+// services/OrderService.js
+export default class OrderService {
+  static async place(user, items) {
+    return DB.transaction(async () => {
+      const order = await Order.create({ user_id: user.id, status: 'pending' });
+      for (const item of items) {
+        await OrderItem.create({ order_id: order.id, sku: item.sku, qty: item.qty });
+      }
+      return order;
+    });
+  }
+}
+
+// controllers/OrderController.js
+import OrderService from '../services/OrderService.js';
+import { buildOrderSummary } from '../lib/orderPresenter.js';
+
+export default class OrderController {
+  async store(req) {
+    const v = validate(req.body, { items: 'required|array' });
+    if (v.fails()) return status(422).json({ errors: v.errors() });
+
+    const tiers = Config.get('pricing.tiers', []);
+    const order = await OrderService.place(Auth.user(), req.body.items);
+    Job.dispatch('SendOrderReceiptJob', { orderId: order.id });
+
+    return status(201).json({ summary: buildOrderSummary(order, tiers) });
+  }
+}
+```
+
 ## response helpers mandate
 
 in dframework, you must return global response helpers from your controller methods. never return raw model instances or plain objects directly, as only response helpers manage headers, status codes, and view rendering. controller actions return response helpers directly within request context.
@@ -179,6 +219,28 @@ const limiter = new RateLimiter({ windowMs: 60000, max: 10, maxEntries: 100000 }
 Route.middleware(limiter).post('/login', 'AuthController@login');
 ```
 
+### normalized view model contract and group middleware
+
+shared `<head>` and chrome partials (navigation bars, sidebars, breadcrumbs, meta tags) must never branch on multiple incompatible controller payload shapes. handle cross cutting request state in a route group middleware and pass one consistent view model structure from every route in that group using `services/` and a shared `lib/` builder:
+
+```javascript
+// middlewares/AppChromeMiddleware.js
+import { buildChromeViewModel } from '../lib/chromeViewModel.js';
+
+export default class AppChromeMiddleware {
+  async attach(req, next) {
+    const chrome = await buildChromeViewModel({
+      user: Auth.user(),
+      locale: req.locale,
+      activeGroup: 'app'
+    });
+    return next({ chrome });
+  }
+}
+```
+
+all routes inside the group automatically receive `chrome` in both `req` and `.d` view scope without duplicating query checks or importing other controllers.
+
 ## routing system
 
 all files in `routes/*.js` are auto loaded on boot. do not import route files manually.
@@ -265,6 +327,39 @@ Route.post('/webhooks/stripe', 'WebhookController@handle')
 - always name routes with `.name('unique.name')`
 - generate urls in controllers and views with `route('users.show', { id: user.id })`
 - check active route in views or controllers with `routeIs('users.*')`
+
+### route ordering and format variants
+
+`dframework` treats any segment starting with `:` as a full segment capture in specificity and registration order. suffix routes such as `/docs/:slug.json` treat `slug.json` as the parameter name and shadow or collide with general parameter routes.
+
+organize routes and route groups strictly by segment specificity and handle format or extension variants inside the controller action:
+
+```javascript
+// static paths first
+Route.get('/docs/overview', 'DocsController@overview').name('docs.overview');
+
+// single segment params next
+Route.get('/docs/:slug', 'DocsController@show').name('docs.show');
+
+// multi segment params last
+Route.get('/docs/:section/:slug', 'DocsController@nested').name('docs.nested');
+```
+
+```javascript
+// controllers/DocsController.js
+export default class DocsController {
+  async show(req) {
+    const rawSlug = req.params.slug;
+    const isJson = rawSlug.endsWith('.json');
+    const slug = isJson ? rawSlug.slice(0, -5) : rawSlug;
+
+    const doc = await DocService.findBySlug(slug);
+    if (!doc) return abort(404);
+
+    return isJson ? json({ doc }) : render('docs.show', { doc });
+  }
+}
+```
 
 ## request input retrieval
 

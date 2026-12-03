@@ -452,20 +452,29 @@ await DB.table('users').where('id', 1).update({ updated_at: SqlHelpers.raw('NOW(
 
 ## database transactions
 
-wrap database operations in `DB.transaction` to ensure atomic commits across queries and active record models without passing a connection handle. transactions support nested savepoints and automatic connection propagation via AsyncLocalStorage, and return the callback result:
+always wrap multi step writes, multiple inserts, dependent updates or deletes, and rollback sensitive workflows in `DB.transaction(async () => {})` as soon as the pattern emerges. leaving database operations in an incomplete or half committed state is unacceptable and must always be prevented with transactions.
+
+`DB.transaction` ensures atomic commits across raw queries and active record models without passing a connection handle. transactions support nested savepoints and automatic connection propagation via `AsyncLocalStorage`, and return the callback result:
 
 ```javascript
 const user = await DB.transaction(async () => {
   const created = await User.create({ name: 'test' });
+  await Profile.create({ user_id: created.id, bio: 'default' });
   await TransactionLog.create({ user_id: created.id, amount: 50 });
   return created;
 });
+
+// dispatch jobs or trigger external side effects only after the transaction commits
+Job.dispatch('SendWelcomeEmailJob', { userId: user.id });
 
 // transaction inspection
 if (DB.inTransaction()) {
   const depth = DB.transactionDepth;
 }
 ```
+
+- never catch and swallow errors inside `DB.transaction()` unless you explicitly rethrow, otherwise the transaction will commit partial writes instead of rolling back
+- keep `Job.dispatch()`, `Mail`, `Socket.broadcast()`, and external HTTP calls outside the transaction callback so side effects never fire for rolled back data
 
 ## migrations
 

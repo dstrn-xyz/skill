@@ -6,17 +6,19 @@ dframework enforces clear architectural boundaries and predictable conventions.
 
 the root folder structure is fixed and discovered automatically:
 
-- `config/`: configuration modules (`app.js`, `auth.js`, `database.js`, `session.js`, `socket.js`, `storage.js`, `native.js`, `tracking.js`)
+- `config/`: configuration modules (`app.js`, `auth.js`, `database.js`, `session.js`, `socket.js`, `storage.js`, `native.js`, `tracking.js`) plus custom domain catalog modules read via `Config.get()`
 - `console/`: background scheduler (`Schedule.js`) and command classes (`commands/`)
-- `controllers/`: request handlers (subdirectories map via dot notation)
+- `controllers/`: thin request coordinators (subdirectories map via dot notation)
 - `database/`: migrations (`database/migrations/`) and seeders (`database/seeders/`)
-- `jobs/`: background worker thread jobs
+- `jobs/`: isolated background worker thread jobs
 - `lang/`: localization json files (`lang/{locale}/{file}.json`)
+- `lib/`: optional application layer for pure transformations, parsers, lexers, formatters, view model builders, and non code static text templates
 - `middlewares/`: request filter classes
 - `models/`: active record ORM models
 - `native/`: native plugins (`native/plugins/`) and assets (`native/assets/`)
-- `public/`: static files
+- `public/`: static files, page stylesheets (`public/css/`), and page scripts (`public/js/`)
 - `routes/`: route definition files (auto loaded: `web.js`, `wire.js`)
+- `services/`: optional application layer for reusable business logic shared across controllers and jobs
 - `storage/`: uploads (`storage/public/`), private files (`storage/local/`), framework cache (`storage/framework/`)
 - `views/`: server side `.d` templates
 
@@ -24,11 +26,18 @@ the root folder structure is fixed and discovered automatically:
 
 enforce these separation of concerns rules (checked by `dstrn lint` and `dstrn doctor`):
 
-- controllers must never call or import other controllers
+- controllers must never call or import other controllers; controllers only coordinate validated inputs, models, `services/`, `jobs/`, and `lib/` builders
+- `services/` holds reusable business and domain logic shared by controllers and worker jobs
+- `lib/` holds pure transformations, parsers, lexers, formatters, normalized view model builders, and non code static text templates (static web assets live in `public/`)
+- `config/*.js` holds structured domain catalogs and presets accessed via `Config.get()` rather than duplicating large static objects inside controllers or `.d` templates
+- wrap multi step writes, dependent inserts, updates, deletes, and rollback sensitive mutations in `DB.transaction(async () => {})` so partial database state cannot occur
 - models must never import or depend on controllers
-- middlewares must never depend on controllers
-- routes should reference controller strings rather than instantiating models directly
-- jobs must never be imported directly (dispatch via Job.dispatch instead)
+- middlewares must never depend on controllers; handle cross cutting request state in route group middleware and standardize shared `<head>` and chrome partials on a single normalized view model contract
+- routes should reference controller strings rather than instantiating models directly, and must be ordered strictly by segment specificity (static paths, single segment params, multi segment params) with format variants handled inside controller actions
+- segment `d-link` navigation strictly along layout boundaries (`dSPA` swaps targets without reloading `<head>` stylesheets or layout scripts); shared navigation partials must compute `d-link` from the active route group rather than hardcoding it
+- resolve literal i18n keys (`@t('key')` or `t('key')`) strictly at the controller, service, or `.d` view boundary so `ViewEngine` compiles them and `dstrn lang:lint` validates them; never place `@t('key')` in `public/js/*.js` or dynamic keys in `config/` arrays
+- keep `.d` views focused on layout structure, `@foreach` rendering, and authorized `@js` blocks; move large scripts to `public/js/<page>.js`, avoid `<style>` blocks and inline SVG data strings in `.d`, and reserve inline `<script>` tags in `.d` for small scripts meant to rerun on `dSPA` navigation
+- jobs must never be imported directly (dispatch via `Job.dispatch` instead), and jobs must never import or dispatch other jobs; extract shared worker logic into `services/` or `lib/`
 - user projects must never modify framework core source files (`dframework/core/` or `node_modules/dframework/`)
 - user projects must never run internal framework test suites (`npm test` in `dframework/`)
 
@@ -72,3 +81,11 @@ avoid these common mistakes:
 | adding `p-*`, `bdr-*`, `flex`, or non-existent size classes like `btn-sm` to `.btn` | use `.btn` with color variants and `fs-` font size classes directly        | `.btn` already defines inline flex layout, centered alignment, padding, and border radius; dimensions use em units and scale with font size |
 | `async index() { return render('home'); }`                                      | `index() { return render('home'); }`                                                        | mark controller and middleware methods async only when using await to avoid unnecessary microtask and promise allocation overhead              |
 | creating unhandled promise catch blocks                                         | let errors propagate or handle specific exceptions                                          | fail loudly when failure matters                                                                                                                                |
+| large static catalogs, parsers, or business pipelines in controllers or `.d`    | use `services/` for shared business logic, `lib/` for builders/parsers, and `config/*.js` via `Config.get()` | keeps controllers thin coordinators and views declarative without duplicating domain logic or static data                                      |
+| multiple sequential DB inserts, updates, or deletes without a transaction       | wrap multi step mutations in `DB.transaction(async () => {})`                               | prevents partial or inconsistent database state when any step fails                                                                                             |
+| using `d-link` across layouts with different `<head>` CSS or layout scripts     | use `d-link` within one layout, plain `<a>` across layouts, and compute in shared nav partials | `dSPA` swaps targets without reloading `<head>` stylesheets or layout scripts                                                                                  |
+| branching shared `<head>` or chrome partials on controller payload shapes       | standardize one view model contract via route group middleware, `services/`, and `lib/` builders | avoids fragile template conditionals and duplicated query checks across routes                                                                                  |
+| placing `@t('key')` in `public/js/*.js` or dynamic keys in `config/` arrays       | resolve literal keys in controllers, services, or `.d` and pass via DOM or `@json(data)`     | `ViewEngine` only compiles `.d` templates and `dstrn lang:lint` only checks static literal keys in views and server/component JS                               |
+| inline `<style>`, SVG data strings, or large `<script>` blocks in `.d` views    | keep page CSS in `public/css/`, large scripts in `public/js/<page>.js`, and small `dSPA` rerun scripts in `.d` | keeps templates clean while preserving `dSPA` rerun behavior for scoped scripts and `.d-none` panel toggling                                                   |
+| suffix routes like `/docs/:slug.json` or unordered dynamic routes               | order static, single segment param, multi segment param, and parse extensions in controller | `:param` captures an entire segment in registration/specificity order                                                                                           |
+| dispatching (`Job.dispatch`) or importing other jobs from inside a job          | extract shared worker logic into `services/` or `lib/` builders called synchronously        | jobs are isolated worker thread units for offloading heavy work from the main thread                                                                            |

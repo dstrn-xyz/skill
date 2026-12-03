@@ -66,6 +66,36 @@ declaratively style active navigation items based on current URL:
 <d-link href="/dashboard" d-nav-url="/dashboard" d-nav-active="active-link" d-nav-exact>dashboard</d-link>
 ```
 
+### layout boundaries and d-link segmentation
+
+when an application uses more than one layout with different layout level CSS or JS assets (for example a public marketing layout and an authenticated app shell), `d-link` cannot cross layout boundaries safely because `dSPA` swaps targeted DOM nodes without reloading `<head>` stylesheets or layout scripts.
+
+- intra layout links: use `<d-link>` or `<a d-link>` when the source and destination share the exact same layout
+- cross layout links: use a plain `<a>` tag (without `d-link`) so the browser performs a clean full navigation and loads the target layout `<head>` assets
+- shared navigation partials: when a navigation partial is included across multiple layouts, compute which links receive `d-link` from the active route group or normalized layout variable rather than hardcoding `d-link` on every link
+
+```html
+<!-- views/partials/nav.d -->
+@js
+  const inAppLayout = routeIs('app.*');
+  const inMarketingLayout = routeIs('home') || routeIs('pricing');
+@endjs
+
+<nav class="flex-row g-1">
+  @if (inMarketingLayout)
+    <a href="/pricing" d-link>pricing</a>
+  @else
+    <a href="/pricing">pricing</a>
+  @endif
+
+  @if (inAppLayout)
+    <a href="/app/library" d-link>library</a>
+  @else
+    <a href="/app/library">library</a>
+  @endif
+</nav>
+```
+
 ## default swap targets
 
 by default, the router dynamically checks `dSPA.targets`, falling back to candidate selectors `['#spa-container', 'main', 'body']`. the router resolves the first selector matching in both pages. to override globally across your layout:
@@ -183,7 +213,7 @@ inline page scripts receive local scoped versions of browser utilities:
 
 ### external scripts and persistent elements
 
-- standard `<script>` tags: scripts (inline and `<script src="...">`) inside swapped regions automatically re-execute on every navigation in document order within an auto cleanup scope.
+- standard `<script>` tags: inline `<script>` and `<script src="/js/page.js">` tags inside swapped regions automatically re execute on every navigation in an auto cleanup scope. inline `<script>` tags inside `.d` views are appropriate for small page hooks that `dSPA` is intended to rerun per navigation (making scoped behavior easy to inspect), while large scripts should be moved into `public/js/<page>.js` and loaded via `<script src="/js/<page>.js">`
 - persistent initial scripts: `<script type="text/dspa">` is used for initial layout scripts that need to defer execution until `Socket.connect()` completes on first page boot.
 - ignore script: add `d-spa-ignore` (`<script src="/tracking.js" d-spa-ignore>`) to prevent dSPA execution on navigation.
 - persistent elements / scripts (`d-spa-keep`): elements or scripts with `d-spa-keep` survive body swaps and initial startup cleanup.

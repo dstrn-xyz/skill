@@ -179,12 +179,14 @@ for top navigation and responsive headers, pair desktop link containers with `<d
 
 ## separation of concerns for compute
 
-follow strict boundaries for computation:
+follow strict boundaries across layers:
 
-1. **controllers**: handle 100% of data retrieval, database queries, authentication checks, and business logic. controllers never generate HTML strings or style definitions.
-2. **view** **`@js`** **blocks**: handle 100% of design and frontend rendering compute (e.g. status badge color mapping, date formatting, chart series mapping, tier calculation). `@js` blocks must be placed near where they are consumed and remain non redundant.
-3. **`@include`** **partials**: use for pure UI and rendering components (cards, list rows, headers, navigation widgets); `@include('partial.name')` takes only the template name and automatically inherits all variables from the parent view scope.
-4. **custom** **`dComponent`** **custom elements**: use for widgets requiring heavy javascript, canvas rendering, audio/timer animation loops, or carousels (`d-graph`, `d-waveform`, `d-carousel`).
+1. **services, lib, and config**: `services/` holds reusable business logic shared across controllers and jobs, `lib/` holds pure transformations, parsers, lexers, formatters, normalized view model builders, and non code static text templates, and `config/*.js` holds structured domain presets accessed via `Config.get()`.
+2. **controllers**: coordinate validated inputs, active record models, `services/`, `jobs/`, and `lib/` builders. controllers never generate HTML strings or style definitions, and shared `<head>` and chrome partials rely on one normalized view model contract from route group middleware (`return next({ chrome })`).
+3. **view** **`@js`** **blocks**: authorized for design and frontend rendering compute (status badge color mapping, date formatting, chart series mapping, small view arrays). `@js` blocks must sit near where they are consumed and stay non redundant.
+4. **`.d`, `public/css/`, and `public/js/`**: keep page specific CSS in `public/css/` instead of `<style>` blocks or inline SVG data strings in `.d`; keep small `<script>` blocks in `.d` only when `dSPA` should rerun them on navigation, move large scripts to `public/js/<page>.js` fed via `@json(data)` or `data-*` attributes, and prefer `.d-none` panels in `.d` over HTML string parsing in JS.
+5. **`@include`** **partials**: use for pure UI and rendering components (cards, list rows, headers, navigation widgets); `@include('partial.name')` takes only the template name and automatically inherits all variables from the parent view scope. shared nav partials included across multiple layouts must compute `d-link` from the active route group rather than hardcoding it.
+6. **custom** **`dComponent`** **custom elements**: use for widgets requiring heavy javascript, canvas rendering, audio/timer animation loops, or carousels (`d-graph`, `d-waveform`, `d-carousel`).
 
 ### localized view compute pattern
 

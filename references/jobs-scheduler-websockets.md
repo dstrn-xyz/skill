@@ -63,6 +63,28 @@ export default class ExportReportJob {
 }
 ```
 
+### job isolation and shared logic
+
+jobs exist strictly for offloading heavy background work onto worker threads and easing load on the main thread:
+
+- jobs must never dispatch other jobs (`Job.dispatch()`) or import other job classes
+- keep jobs as focused worker entrypoints containing internal step logic or calling reusable logic in `services/` classes and `lib/` builders
+- if multiple background tasks need to run in sequence or fan out, coordinate their dispatches from a controller, `services/` class, or `console/Schedule.js` rather than chaining `Job.dispatch()` inside another job
+
+```javascript
+// jobs/BuildInvoicePdfJob.js
+import InvoiceService from '../services/InvoiceService.js';
+import { formatInvoiceLines } from '../lib/invoiceFormatter.js';
+
+export default class BuildInvoicePdfJob {
+  async handle(payload) {
+    const invoice = await InvoiceService.loadWithItems(payload.invoiceId);
+    const lines = formatInvoiceLines(invoice);
+    await InvoiceService.renderAndStorePdf(invoice, lines);
+  }
+}
+```
+
 ## task scheduler
 
 scheduled tasks are defined in `console/Schedule.js`. the scheduler starts automatically with the server.
