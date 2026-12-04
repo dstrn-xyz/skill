@@ -188,6 +188,9 @@ per navigation transitions passed to `dSPA.navigate()` override global transitio
 
 scripts inside swapped content execute automatically in an isolated scope. all timers, event listeners, and pending fetch requests are automatically destroyed when the owning DOM node is removed on navigation.
 
+- never wrap entire scripts in an IIFE (`(() => {})()`); `dSPA` already runs swapped scripts in an isolated scope, so wrapping whole files adds pointless nesting and worse code
+- never write paranoid runtime guards like `if (typeof fetch === 'undefined')` or `if (window.Socket && typeof window.Socket.on === 'function')`; browser `fetch` and framework globals (`Socket`, `dSPA`, `select`, `listen`) are guaranteed to be available
+
 ### scoped browser apis
 
 inline page scripts receive local scoped versions of browser utilities:

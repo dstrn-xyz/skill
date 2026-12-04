@@ -72,6 +72,8 @@ available globally in client side scripts:
 - `sleep(ms)`: promise delay
 - `nextFrame()`: promise resolving after animation frames
 
+because `dstrn.js` guarantees these globals alongside `Socket` and `dSPA`, never write paranoid existence checks like `if (typeof fetch === 'undefined')` or `if (window.Socket && typeof window.Socket.on === 'function')`, and never wrap entire scripts in an IIFE (`(() => {})()`), which adds nothing and results in worse code.
+
 ## dspa router summary
 
 see [spa-router.md](./spa-router.md) for full documentation:

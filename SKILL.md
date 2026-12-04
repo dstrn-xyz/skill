@@ -47,8 +47,9 @@ every agent working on dframework projects must follow these fundamental rules:
 32. never write custom one off test scripts to query the database or inspect models; always use `dstrn tinker` (e.g. `dstrn tinker "await Model.method()"` or `dstrn tinker --execute="await Model.count()"`) to inspect models, test queries, and debug state since all models and facades are fully loaded
 33. all comments must strictly be explaining why rather than what
 34. prioritize clean, expressive code rather than heavily relying on comments
-35. avoid excessive type checks, again clean expressive code does not require type definitions
-36. elements with `btn` and `btn-` classes do not need additional padding, border radius, or flex settings; inline flex alignment, centered content, padding, and border radius are built into `.btn`. there are no button size classes (like `btn-sm`); when necessary, apply `fs-` font size classes (e.g. `fs-08`, `fs-09`) to scale buttons and components proportionally because all dimensions use em units
+35. avoid excessive type checks and paranoid environment guards like `if (typeof fetch === 'undefined')` or `if (window.Socket && typeof window.Socket.on === 'function')`; browser APIs (`fetch`) and framework globals (`Socket`, `dSPA`, `select`, `listen`) are guaranteed to exist
+36. never wrap entire scripts inside an IIFE (`(() => {})()`); `dSPA` already isolates swapped scripts in an auto cleanup scope, and top level IIFE wrappers add pointless nesting and worse code
+37. elements with `btn` and `btn-` classes do not need additional padding, border radius, or flex settings; inline flex alignment, centered content, padding, and border radius are built into `.btn`. there are no button size classes (like `btn-sm`); when necessary, apply `fs-` font size classes (e.g. `fs-08`, `fs-09`) to scale buttons and components proportionally because all dimensions use em units
 
 ## check the detailed references related to the implementation before proceeding
 
@@ -109,5 +110,6 @@ before finalizing code in any dframework application:
 - [ ] verify no emojis, use the framework's <i class="dstrn-*"> icon font instead
 - [ ] verify comments clearly explain why
 - [ ] verify functions adhere to maximum nesting depth of 3 levels
+- [ ] verify scripts have no paranoid existence checks (`typeof fetch === 'undefined'`, `window.Socket && typeof window.Socket.on === 'function'`) and no top level IIFE wrappers
 - [ ] verify controller and middleware methods are marked async only when using await or performing asynchronous operations
 - [ ] verify elements with btn and btn- classes do not carry redundant padding, border radius, or flex utility classes
