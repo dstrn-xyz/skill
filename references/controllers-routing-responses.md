@@ -192,7 +192,7 @@ export default class AuthMiddleware {
 }
 ```
 
-pass data to downstream controllers and views using `return next({ key: value })` or `return next().with({ key: value })`. any data passed is automatically merged onto `req` and injected into view template scopes.
+pass data to downstream controllers and views using `return next({ key: value })` or `return next().with({ key: value })`. any data passed is automatically merged onto `req` and injected into view template scopes. built in request properties (`headers`, `ip`, `isNative`, `isSPA`, `isAjax`, `query`, `cookies`, `page`, `socket`, `trackingId`, `session`, `app`, `res`) are read only, so passing one of them through `next()` throws a diagnostic error; `res` is bound once when the framework creates the response.
 
 ### strictly resolved like controllers
 
