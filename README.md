@@ -47,3 +47,5 @@ the skill is organized into a core mandate file and detailed topic references.
 # license
 
 [apache 2.0](https://github.com/dstrn-xyz/docs/blob/main/LICENSE)
+
+developed by dstrn. copyright 2019-2026 dstrn.
