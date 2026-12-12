@@ -50,6 +50,8 @@ every agent working on dframework projects must follow these fundamental rules:
 35. avoid excessive type checks and paranoid environment guards like `if (typeof fetch === 'undefined')` or `if (window.Socket && typeof window.Socket.on === 'function')`; browser APIs (`fetch`) and framework globals (`Socket`, `dSPA`, `select`, `listen`) are guaranteed to exist
 36. never wrap entire scripts inside an IIFE (`(() => {})()`); `dSPA` already isolates swapped scripts in an auto cleanup scope, and top level IIFE wrappers add pointless nesting and worse code
 37. elements with `btn` and `btn-` classes do not need additional padding, border radius, or flex settings; inline flex alignment, centered content, padding, and border radius are built into `.btn`. there are no button size classes (like `btn-sm`); when necessary, apply `fs-` font size classes (e.g. `fs-08`, `fs-09`) to scale buttons and components proportionally because all dimensions use em units
+38. model instances hold their state privately; never clone them with `structuredClone` or object spread (both silently lose attribute values), instead serialize with `toJSON()` or read individual attributes
+39. application properties (`db`, `queue`, `router`, `socketRouter`, `views`, `errorHandler`, `sessionStore`, `mail`, `tracker`, `models`, `logger`) are read only after construction; configure the logger through the application options instead of replacing `app.logger` afterwards
 
 ## check the detailed references related to the implementation before proceeding
 
